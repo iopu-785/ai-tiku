@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《人工智能基础及应用》刷题库</title>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --line:#e3e8f2; --text:#1f2937; --sub:#6b7280;
+  --brand:#3b5bdb; --brand-d:#2f4bc7; --ok:#16a34a; --ok-bg:#ecfdf3; --err:#dc2626; --err-bg:#fef2f2;
+  --amber:#d97706; --amber-bg:#fffbeb;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+  background:var(--bg); color:var(--text); line-height:1.6;
+}
+.app{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+
+/* header */
+header{background:linear-gradient(135deg,#3b5bdb,#5f7df0);border-radius:16px;padding:20px 22px;color:#fff;
+  box-shadow:0 6px 18px rgba(59,91,219,.25)}
+header h1{font-size:21px;font-weight:700;letter-spacing:.5px}
+header .sub{font-size:12.5px;opacity:.85;margin-top:4px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.stat{background:rgba(255,255,255,.16);border-radius:10px;padding:6px 14px;text-align:center;min-width:74px}
+.stat .num{font-size:19px;font-weight:700}
+.stat .lab{font-size:11px;opacity:.85}
+.stat.ok .num{color:#bbf7d0}.stat.err .num{color:#fecaca}.stat.hot .num{color:#fde68a}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px;align-items:center}
+.toolbar .grow{flex:1;min-width:120px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;
+  font-size:13px;cursor:pointer;transition:.15s;color:var(--text);user-select:none}
+.chip:hover{border-color:var(--brand);color:var(--brand)}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+select.chip{appearance:none;-webkit-appearance:none;padding-right:26px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%236b7280' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center}
+.btn{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 16px;font-size:14px;
+  cursor:pointer;background:#fff;color:var(--text);transition:.15s;font-family:inherit}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover:not(:disabled){background:var(--brand-d)}
+.btn.ghost{border-color:var(--line)}
+.btn.ghost:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.btn.danger{background:#fff;color:var(--err);border-color:#fecaca}
+.btn.danger:hover:not(:disabled){background:var(--err-bg)}
+.btn.small{padding:4px 12px;font-size:12.5px;border-radius:8px}
+
+/* progress */
+.progress{height:6px;background:#e5eaf5;border-radius:6px;margin:10px 2px 6px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#3b5bdb,#22c55e);width:0;transition:.3s}
+
+/* question card */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;
+  margin-top:12px;box-shadow:0 2px 10px rgba(15,23,42,.04)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;font-weight:600}
+.tag.mc{background:#eef2ff;color:#4338ca}
+.tag.fill{background:#ecfdf5;color:#047857}
+.tag.essay{background:#fffbeb;color:#b45309}
+.tag.mod{background:#f3f4f6;color:#4b5563;font-weight:500}
+.qtxt{font-size:16px;font-weight:600;margin-bottom:14px;white-space:pre-wrap;word-break:break-word}
+.qtxt .qn{color:var(--sub);font-weight:400;margin-right:6px}
+
+/* options (choice) */
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;
+  border-radius:12px;padding:11px 14px;margin-bottom:9px;cursor:pointer;font-size:14.5px;
+  transition:.12s;font-family:inherit;color:var(--text)}
+.opt:hover:not(:disabled){border-color:var(--brand);background:#f8faff}
+.opt .k{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:6px;
+  background:#eef1f8;font-weight:700;margin-right:10px;font-size:13px;color:#4b5563}
+.opt.selected{border-color:var(--brand);background:#eef2ff}
+.opt.selected .k{background:var(--brand);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.err{border-color:var(--err);background:var(--err-bg)}
+.opt.err .k{background:var(--err);color:#fff}
+.opt:disabled{cursor:default}
+
+/* fill inputs */
+.fq{font-size:15px;white-space:pre-wrap;word-break:break-word;line-height:2.2}
+.fq input{display:inline-block;width:130px;max-width:55%;border:none;border-bottom:1.6px solid var(--brand);
+  background:#f8faff;border-radius:6px 6px 0 0;text-align:center;font-size:14.5px;padding:2px 8px;
+  font-family:inherit;color:var(--text);outline:none;transition:.15s}
+.fq input:focus{background:#eef2ff;box-shadow:0 0 0 2px rgba(59,91,219,.12)}
+.fq input.ok{border-bottom-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.fq input.err{border-bottom-color:var(--err);background:var(--err-bg);text-decoration:line-through}
+.fq input.ghost-in{border-bottom-style:dashed}
+
+/* essay answer box */
+.answer-box{display:none;margin-top:12px;background:#f8fafc;border:1px dashed var(--line);border-radius:12px;
+  padding:14px 16px;font-size:13.5px;color:#374151;white-space:pre-wrap;word-break:break-word}
+.answer-box.show{display:block}
+.answer-box .ab-head{font-weight:700;color:var(--brand-d);margin-bottom:6px}
+
+/* feedback banner */
+.fb{display:none;margin-top:14px;border-radius:12px;padding:12px 16px;font-size:14px}
+.fb.show{display:block}
+.fb.good{background:var(--ok-bg);border:1px solid #bbf7d0;color:#14532d}
+.fb.bad{background:var(--err-bg);border:1px solid #fecaca;color:#7f1d1d}
+.fb .why{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.08);font-size:13px}
+.fb .t{font-weight:700}
+.actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* essay buttons row */
+.essay-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+/* pager */
+.pager{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+.pager .mid{color:var(--sub);font-size:13px}
+.keyhint{text-align:center;color:#9ca3af;font-size:11.5px;margin-top:16px}
+
+/* overlay for exam result */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:26px 26px 20px;text-align:center;
+  box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:84vh;overflow:auto}
+.modal h2{font-size:20px;margin-bottom:6px}
+.modal .score{font-size:42px;font-weight:800;color:var(--brand);margin:10px 0 4px}
+.modal .score small{font-size:16px;color:var(--sub);font-weight:400}
+.modal .row{display:flex;justify-content:center;gap:22px;margin:12px 0;flex-wrap:wrap}
+.modal .row span{font-size:14px;color:var(--sub)}
+.modal .row b{font-size:18px;color:var(--text)}
+.modal .mbtn{display:inline-block;margin:6px 6px 0}
+@media(max-width:600px){
+  .pager{flex-wrap:wrap}
+  .qcard{padding:16px 14px}
+  header h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>《人工智能基础及应用》刷题库</h1>
+    <div class="sub">依据期末考试复习大纲整理 · 选择题 60 题 / 填空题 39 题 / 论述题 7 题 · 支持离线使用</div>
+    <div class="stats">
+      <div class="stat"><div class="num" id="stDone">0</div><div class="lab">已做题</div></div>
+      <div class="stat ok"><div class="num" id="stOk">0</div><div class="lab">答对</div></div>
+      <div class="stat err"><div class="num" id="stErr">0</div><div class="lab">答错</div></div>
+      <div class="stat hot"><div class="num" id="stRate">–</div><div class="lab">正确率</div></div>
+      <div class="stat"><div class="num" id="stWrong">0</div><div class="lab">错题本</div></div>
+    </div>
+  </header>
+
+  <!-- 考试结果弹窗 -->
+  <div class="overlay" id="examOverlay">
+    <div class="modal">
+      <h2 id="examTitle">模拟考试完成</h2>
+      <div class="score"><span id="examScore">0</span><small> / <span id="examTotal">0</span> 分</small></div>
+      <div class="row">
+        <span>答对 <b id="examOk">0</b></span>
+        <span>答错 <b id="examBad">0</b></span>
+        <span>用时 <b id="examTime">0</b>秒</span>
+        <span>正确率 <b id="examRate">0%</b></span>
+      </div>
+      <div>
+        <button class="btn primary mbtn" onclick="closeExam()">返回练习</button>
+        <button class="btn ghost mbtn" onclick="restartExam()">再考一次</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <span class="chip on" data-type="all">全部</span>
+    <span class="chip" data-type="mc">选择题</span>
+    <span class="chip" data-type="fill">填空题</span>
+    <span class="chip" data-type="essay">论述题</span>
+    <span class="chip" data-type="wrong">错题本<span id="wrongBadge" style="margin-left:6px;display:inline-block"></span></span>
+    <select class="chip grow" id="modSel">
+      <option value="all">全部模块</option>
+      <option>模块一　人工智能基础认知</option>
+      <option>模块二　人工智能主要技术领域</option>
+      <option>模块三　AI 工具使用与提示词工程</option>
+      <option>模块四　大语言模型（LLM）</option>
+      <option>模块五　AIGC 与多模态</option>
+      <option>模块六　AI 智能体</option>
+      <option>模块七　AI 素养、计算思维与职业发展</option>
+      <option>模块八　AI 伦理、法律与治理</option>
+    </select>
+  </div>
+  <div class="toolbar">
+    <button class="btn ghost" id="btnOrder">顺序练习</button>
+    <button class="btn ghost" id="btnRand">随机练习</button>
+    <button class="btn ghost" id="btnExam">模拟考试（40题）</button>
+    <span class="grow"></span>
+    <button class="btn danger small" id="btnReset">重新开始</button>
+    <button class="btn danger small" id="btnClearWrong">清空错题</button>
+  </div>
+  <div class="progress"><i id="prog"></i></div>
+
+  <div class="qcard">
+    <div class="meta" id="meta"></div>
+    <div id="qbody"></div>
+    <div class="fb" id="fb"></div>
+    <div class="actions" id="actions"></div>
+  </div>
+
+  <div class="pager">
+    <button class="btn ghost" id="prevBtn">‹ 上一题</button>
+    <div class="mid" id="pageInfo">–</div>
+    <button class="btn primary" id="nextBtn">下一题 ›</button>
+  </div>
+  <div class="keyhint">支持 ← → 方向键切换题目</div>
+</div>
+
+<script>
+/* 题库数据由生成脚本注入，请勿手工修改 */
+const DATA = {"mc":[{"id":1,"mod":"人工智能基础认知","q":"人工智能是一门研究、开发用于模拟、延伸和扩展人的智能的（　）的技术科学。","opts":["理论、方法、技术及应用系统","硬件与软件系统","数据与算法","机器人控制器"],"ans":"A","why":"依据大纲 1.1：AI 定义 = 模拟/延伸/扩展人的智能的理论、方法、技术及应用系统。"},{"id":2,"mod":"人工智能基础认知","q":"能对图像进行识别判断（如产品缺陷分类）的人工智能，通常属于（　）。","opts":["生成式 AI","判别式 AI","强 AI","通用 AI"],"ans":"B","why":"判别式 AI 擅长识别判断（缺陷分类）；生成式 AI 负责创作文本/图像/视频。"},{"id":3,"mod":"人工智能基础认知","q":"能够创作文本、图像、视频等新内容的人工智能，属于（　）。","opts":["判别式 AI","专用 AI（弱 AI）","生成式 AI","规则系统"],"ans":"C","why":"生成式 AI 的核心能力是创作/生成新内容。"},{"id":4,"mod":"人工智能基础认知","q":"只能在特定任务范围内按既定数据和规则进行处理的 AI，被称为（　）。","opts":["强 AI（通用 AI）","弱 AI（专用 AI）","超级 AI","具身智能"],"ans":"B","why":"弱 AI（专用 AI）只能处理特定任务；强 AI（通用 AI）才具备常识推理、因果理解与共情能力。"},{"id":5,"mod":"人工智能基础认知","q":"具备常识推理、因果理解与共情能力的人工智能，属于（　）。","opts":["弱 AI","专用 AI","强 AI（通用 AI）","判别式 AI"],"ans":"C","why":"强 AI（通用 AI）才具备上述能力，目前尚未实现。"},{"id":6,"mod":"人工智能基础认知","q":"下列因素中，不直接影响 AI 模型性能的是（　）。","opts":["数据质量","学习算法","计算资源","用户界面设计"],"ans":"D","why":"数据质量、学习算法、计算资源直接决定模型性能；用户界面设计不直接影响性能。"},{"id":7,"mod":"人工智能基础认知","q":"AI 系统的典型工作流程遵循（　）闭环。","opts":["输入—处理—输出—反馈","采集—存储—展示","输入—匹配—删除","提问—回答—结束"],"ans":"A","why":"大纲 1.4：AI 系统遵循“输入—处理—输出—反馈”闭环。"},{"id":8,"mod":"人工智能基础认知","q":"以刷脸门禁为例，“摄像头采集人脸图像”属于 AI 系统工作流程中的（　）环节。","opts":["输入","处理","输出","反馈"],"ans":"A","why":"摄像头采集是输入；特征提取与比对是处理；开门是输出；人工复检属反馈。"},{"id":9,"mod":"人工智能基础认知","q":"在以刷脸门禁为代表的 AI 系统中，“特征提取与人脸比对”属于（　）环节。","opts":["输入","处理","输出","反馈"],"ans":"B","why":"特征提取与比对是系统的“处理”环节。"},{"id":10,"mod":"人工智能基础认知","q":"业界常说的“Garbage in, garbage out”（垃圾进，垃圾出）强调的是（　）对 AI 的决定性作用。","opts":["算法","算力","数据","网络"],"ans":"C","why":"数据是 AI 的“燃料”，数据质量是模型有效性的基石。"},{"id":11,"mod":"人工智能基础认知","q":"关于训练数据，下列说法正确的是（　）。","opts":["样本来源单一会导致分布偏差","样本越多模型必然越好","数据只需数量无需质量","场景代表性不如样本数量重要"],"ans":"A","why":"样本来源单一会造成分布偏差；场景代表性不足往往比样本数量不足更值得警惕。"},{"id":12,"mod":"人工智能基础认知","q":"训练集和测试集上表现都差，说明模型出现了（　）。","opts":["过拟合","欠拟合","分布迁移","梯度爆炸"],"ans":"B","why":"欠拟合 = 训练集和测试集表现都差；过拟合 = 训练集好、测试集差。"},{"id":13,"mod":"人工智能基础认知","q":"模型在训练集上表现好、但在测试集上表现差，本质是（　）。","opts":["欠拟合","过拟合，即“死记硬背”训练样本、缺乏泛化能力","样本不足","硬件故障"],"ans":"B","why":"过拟合：训练表现好、测试表现差，本质是缺乏泛化能力。"},{"id":14,"mod":"人工智能主要技术领域","q":"语音识别（ASR）的核心功能是把（　）。","opts":["文本转成语音","语音转成文本","语音合成音乐","视频转成语音"],"ans":"B","why":"语音识别的核心功能是“语音 → 文本”，典型应用如智能家居语音控制。"},{"id":15,"mod":"人工智能主要技术领域","q":"狭义的自然语言处理（NLP）主要针对（　）进行分析与处理。","opts":["图像","语音信号","文字和文本","视频流"],"ans":"C","why":"狭义 NLP 主要处理文字和文本。"},{"id":16,"mod":"人工智能主要技术领域","q":"机器视觉的主要输入设备是（　）。","opts":["麦克风","摄像头/相机","键盘","扬声器"],"ans":"B","why":"机器视觉的输入设备是摄像头/相机。"},{"id":17,"mod":"人工智能主要技术领域","q":"下列任务中，不属于机器视觉典型任务的是（　）。","opts":["图像分类","物体检测","图像分割","语音识别"],"ans":"D","why":"图像分类、物体检测、图像分割是机器视觉典型任务；语音识别属于语音处理。"},{"id":18,"mod":"人工智能主要技术领域","q":"“人脸搜索”（在库中找出某人的身份）属于（　）人脸检索。","opts":["1:1","1:N","N:M","0:1"],"ans":"B","why":"人脸搜索属于 1:N 检索（一张脸对库中多张脸），区别于 1:1 人脸比对。"},{"id":19,"mod":"人工智能主要技术领域","q":"具身智能（EAI）的核心特征是（　）。","opts":["只能进行纯文本对话","通过感知和行动与物理世界交互并学习进化","完全依赖预编程固定动作","只能在虚拟世界运行"],"ans":"B","why":"EAI 为 AI 赋予“身体”，通过感知和行动与物理世界交互并在交互中学习进化，区别于纯文本聊天机器人与传统预编程工业机器人。"},{"id":20,"mod":"人工智能主要技术领域","q":"在自动驾驶系统中，负责获取环境信息、相当于“眼睛”的是（　）。","opts":["感知层","决策层","执行层","通信层"],"ans":"A","why":"感知层负责环境信息获取，相当于人的“眼睛”。"},{"id":21,"mod":"AI 工具使用与提示词工程","q":"使用 AI 问答工具获取精准答案时，首先应该（　）。","opts":["随机提问碰运气","明确问题范围、使用场景与需求目标","一次问完所有问题","直接采用首次回答"],"ans":"B","why":"应明确问题范围、使用场景与需求目标，并根据首次回答继续追问细化。"},{"id":22,"mod":"AI 工具使用与提示词工程","q":"使用 AI 概括总结文档时，正确的做法是（　）。","opts":["直接把总结内容当论文引用","先上传文档并说明总结要求，再人工核实结果","只粘一段文字就让 AI 编全文","跳过验证直接上交"],"ans":"B","why":"AI 文档速读可快速提炼要点，但总结结果需核实，不可直接当论文引用。"},{"id":23,"mod":"AI 工具使用与提示词工程","q":"生成式 AI 输出逻辑通顺、格式规范，但核心信息纯属虚构且自身无法察觉，这种现象称为（　）。","opts":["知识保质期","AI 幻觉","涌现性","过拟合"],"ans":"B","why":"幻觉 = 看似合理但实际错误、且模型自身无法察觉的虚构内容。"},{"id":24,"mod":"AI 工具使用与提示词工程","q":"“AI 的知识有保质期”指的是（　）。","opts":["训练数据有截止日期，之后的新事件、新政策并不知晓","AI 会定期自我删除记忆","AI 知识会随使用过期","AI 无法学习任何历史知识"],"ans":"A","why":"AI 知识来自有截止日期的训练数据，之后的新事件、新政策它并不知晓。"},{"id":25,"mod":"AI 工具使用与提示词工程","q":"AI 在复杂多步推理中容易“一步错、步步错”，主要原因是（　）。","opts":["AI 按概率逐词生成，不像人那样逐步验证并及时回头修正","AI 缺少硬件","AI 语言能力差","AI 不会推理"],"ans":"A","why":"LLM 按概率逐词生成，缺少逐步验证与回溯修正机制，因此复杂推理易出错。"},{"id":26,"mod":"AI 工具使用与提示词工程","q":"以下国产 AI 平台中，以长文档解析与办公场景适配见长的是（　）。","opts":["通义千问","豆包","DeepSeek","腾讯元宝"],"ans":"A","why":"大纲 3.5：通义千问以长文档解析与办公场景适配见长；豆包、腾讯元宝、DeepSeek 等各有侧重。"},{"id":27,"mod":"AI 工具使用与提示词工程","q":"提示词设计中，能有效减少歧义、引导模型生成符合要求内容的常用框架是（　）。","opts":["角色—任务—背景—要求","主题—字数—日期","起因—经过—结果","标题—正文—落款"],"ans":"A","why":"“角色—任务—背景—要求”框架可减少歧义并规范输出。"},{"id":28,"mod":"大语言模型（LLM）","q":"大语言模型（LLM）是（　）。","opts":["依赖手工规则的传统专家系统","基于海量数据训练、能够理解和生成自然语言的大规模模型","单一任务的专用小模型","简单的规则匹配程序"],"ans":"B","why":"LLM 基于海量数据训练，能够理解和生成自然语言，而非依赖手工规则的传统系统。"},{"id":29,"mod":"大语言模型（LLM）","q":"大语言模型通常基于（　）架构。","opts":["循环神经网络 RNN","Transformer","卷积神经网络 CNN","决策树"],"ans":"B","why":"LLM 通常基于 Transformer 架构。"},{"id":30,"mod":"大语言模型（LLM）","q":"模型规模达到一定阈值后表现出超出预期的能力，这种现象称为（　）。","opts":["幻觉","涌现性","过拟合","退化"],"ans":"B","why":"涌现性 = 规模达到阈值后出现超出预期的能力。"},{"id":31,"mod":"大语言模型（LLM）","q":"LLM 能根据上下文判断“苹果”指水果还是品牌，体现的是（　）。","opts":["上下文感知能力","图像识别能力","物理操作能力","情感共情能力"],"ans":"A","why":"上下文感知：根据前后文理解歧义。"},{"id":32,"mod":"大语言模型（LLM）","q":"下列工作中，大语言模型无法独立完成的是（　）。","opts":["生成代码","概括长文","中英互译","独立组装实体机械设备"],"ans":"D","why":"LLM 可生成代码、概括长文、中英互译，但不能完成实体设备的物理组装。"},{"id":33,"mod":"大语言模型（LLM）","q":"通义千问这一国产大模型的推出厂商是（　）。","opts":["百度","阿里云","字节跳动","月之暗面"],"ans":"B","why":"通义千问由阿里云推出；文心一言（百度）、豆包（字节）、Kimi（月之暗面）。"},{"id":34,"mod":"AIGC 与多模态","q":"AIGC 的三大生产力工具可概括为（　）。","opts":["说、听、写","写、画、剪","读、译、算","拍、剪、传"],"ans":"B","why":"AIGC 三大生产力工具 = 写、画、剪。"},{"id":35,"mod":"AIGC 与多模态","q":"当前主流自然语言生成技术的核心底座是（　）。","opts":["大语言模型（LLM）","规则脚本","数据库查询","传统搜索引擎"],"ans":"A","why":"自然语言生成的核心底座是 LLM。"},{"id":36,"mod":"AIGC 与多模态","q":"AI 绘画技术目前的主流演进方向是（　）。","opts":["从扩散模型回归 GAN","从 GAN 演进到扩散模型","完全转向手工绘制","固定使用 VAE"],"ans":"B","why":"AI 绘画从 GAN 演进到扩散模型，当前主流是扩散模型。"},{"id":37,"mod":"AIGC 与多模态","q":"下列选项中，不属于 AI 视频生成技术难点的是（　）。","opts":["时序一致性","运动连贯性","长视频生成","版权归属判定"],"ans":"D","why":"时序一致性、运动连贯性、长视频生成是技术难点；版权归属属法律伦理问题。"},{"id":38,"mod":"AIGC 与多模态","q":"下列选项中，不属于 AIGC 核心局限的是（　）。","opts":["缺乏真实情感体验和主观意识","存在幻觉","数学逻辑与复杂推理较弱","完全无法处理任何文本信息"],"ans":"D","why":"AIGC 存在上述三方面局限，但“完全无法处理文本”并非其局限。"},{"id":39,"mod":"AIGC 与多模态","q":"多模态中的“模态”指的是（　）。","opts":["信息的不同表现形式（文字、图像、音频等）","模型的层数","设备的型号","网络的带宽"],"ans":"A","why":"模态 = 信息的不同表现形式，如文字、图像、音频等。"},{"id":40,"mod":"AIGC 与多模态","q":"多模态大模型与传统单模态模型的核心差异在于（　）。","opts":["参数量更大","集成多种数据模态处理能力","运行速度更快","成本更低"],"ans":"B","why":"核心差异 = 集成多种数据模态处理能力。"},{"id":41,"mod":"AIGC 与多模态","q":"下列选项中，不属于多模态大模型核心能力的是（　）。","opts":["跨模态理解","跨模态推理","跨模态生成","跨模态立法"],"ans":"D","why":"多模态核心能力包括跨模态理解、跨模态推理、跨模态生成；“跨模态立法”不存在。"},{"id":42,"mod":"AIGC 与多模态","q":"多模态统一表征的实现原理是（　）。","opts":["通过编码器将各类信息转换为统一维度的向量","为每种模态分别建库","直接拼接原始文件","随机抽样"],"ans":"A","why":"通过编码器将文字、图像、音频转为统一维度向量，实现统一表征与处理。"},{"id":43,"mod":"AI 智能体","q":"AI 智能体的三类核心能力是（　）。","opts":["感知、决策、行动","输入、存储、输出","识别、生成、翻译","规划、编码、测试"],"ans":"A","why":"AI 智能体三类核心能力：感知、决策、行动。"},{"id":44,"mod":"AI 智能体","q":"与传统智能体相比，AI 智能体的显著特征是（　）。","opts":["完全依赖预设规则和固定流程","围绕任务目标推进并产生可执行结果，而非仅生成内容","无法处理开放任务","只做简单分类"],"ans":"B","why":"传统智能体依赖预设规则，边界清晰场景高效但灵活性差；AI 智能体围绕目标推进任务并产出可执行结果。"},{"id":45,"mod":"AI 智能体","q":"大语言模型（LLM）在 AI 智能体中的关键作用是（　）。","opts":["充当物理机械臂","使自然语言成为可行的任务接口，理解意图、组织步骤、调度工具","替代所有传感器","提供电力"],"ans":"B","why":"LLM 使自然语言成为任务接口，能理解意图、组织步骤、调度工具，是智能体的关键接口。"},{"id":46,"mod":"AI 素养、计算思维与职业发展","q":"关于 AI 对职业的影响，下列说法正确的是（　）。","opts":["AI 替代的是岗位而非任务","AI 替代的是任务而非岗位，会发生任务构成重组","AI 将消灭所有职业","AI 对职业毫无影响"],"ans":"B","why":"AI 替代的是任务而非岗位，发生任务构成重组。"},{"id":47,"mod":"AI 素养、计算思维与职业发展","q":"下列任务中，最容易被 AI 自动化的是（　）。","opts":["高度重复、规则明确、依赖模式识别且数据充足的任务","需要深度共情与谈判的复杂人际互动","艺术创作中的灵感捕捉","情感咨询"],"ans":"A","why":"高度重复、规则明确、依赖模式识别且数据充足的任务最易自动化；深度共情谈判不易替代。"},{"id":48,"mod":"AI 素养、计算思维与职业发展","q":"AI 时代人类的三大核心能力是（　）。","opts":["创造力、批判性判断力、跨学科整合与系统思维","打字速度、记忆量、应试能力","熬夜、加班、多任务","酒量、社交、演讲"],"ans":"A","why":"三大核心能力：创造力、批判性判断力、跨学科整合与系统思维。"},{"id":49,"mod":"AI 素养、计算思维与职业发展","q":"计算思维包括（　）。","opts":["抽象、分解、模式识别、算法设计","背诵、抄写、记忆、复述","上网、游戏、聊天、购物","提问、回答、评分、排名"],"ans":"A","why":"计算思维四要素：抽象、分解、模式识别、算法设计。"},{"id":50,"mod":"AI 素养、计算思维与职业发展","q":"关于“AI+专业”的复合竞争优势，正确的态度是（　）。","opts":["用 AI 代写作业快速拿高分","把 AI 当作效率与训练工具，同时夯实专业知识、持续学习","彻底放弃专业知识","只在考试时使用 AI"],"ans":"B","why":"AI 是效率与训练工具而非作弊工具，要发展“AI+专业”复合优势并持续学习。"},{"id":51,"mod":"AI 伦理、法律与治理","q":"下列选项中，不属于 AI 伦理核心原则的是（　）。","opts":["算法公平","决策透明","隐私保护","无限度数据掠夺"],"ans":"D","why":"AI 伦理核心原则包括算法公平、决策透明、隐私保护等；“无限度数据掠夺”违背伦理。"},{"id":52,"mod":"AI 伦理、法律与治理","q":"数据收集应遵循（　）原则。","opts":["多多益善","最小必要（仅限实现特定目的所需、范围控制在最小）","先收集后授权","无限采集"],"ans":"B","why":"数据收集遵循“最小必要原则”。"},{"id":53,"mod":"AI 伦理、法律与治理","q":"训练样本失衡（如某类样本过多）通常会带来（　）。","opts":["数据偏见","更强的泛化能力","更快的训练速度","零误差"],"ans":"A","why":"训练样本失衡会带来数据偏见。"},{"id":54,"mod":"AI 伦理、法律与治理","q":"“算法黑箱”指的是（　）。","opts":["深度学习模型内部推理逻辑复杂、决策过程难以观测解释","算法代码加密无法查看","电脑主机是黑色的","模型无法联网"],"ans":"A","why":"算法黑箱 = 推理逻辑复杂、决策过程难以观测解释。"},{"id":55,"mod":"AI 伦理、法律与治理","q":"下列技术中，不属于可解释 AI（XAI）实现技术的是（　）。","opts":["反事实解释","决策路径可视化","注意力机制","数据完全删除"],"ans":"D","why":"XAI 技术包括反事实解释、决策路径可视化、注意力机制；“数据完全删除”不是。"},{"id":56,"mod":"AI 伦理、法律与治理","q":"算法公平性的核心评估维度包括（　）。","opts":["个体公平、交互公平、群体公平","硬件性能、价格、功耗","网络延迟、带宽、抖动","内存大小、屏幕尺寸"],"ans":"A","why":"算法公平评估维度：个体公平、交互公平、群体公平。"},{"id":57,"mod":"AI 伦理、法律与治理","q":"我国规范个人信息处理的重要法律是（　）。","opts":["《个人信息保护法》","《商标法》","《劳动法》","《反垄断法》"],"ans":"A","why":"我国规范个人信息处理的重要法律是《个人信息保护法》。"},{"id":58,"mod":"AI 伦理、法律与治理","q":"下列选项中，不属于当前 AI 伦理治理趋势的是（　）。","opts":["法律全球化","公众参与化","技术伦理化","算法偏见化"],"ans":"D","why":"治理趋势：法律全球化、公众参与化、技术伦理化；“算法偏见化”是问题而非趋势。"},{"id":59,"mod":"AI 伦理、法律与治理","q":"在“人在环路”（Human-in-the-loop）模式下，正确的是（　）。","opts":["AI 独揽最终决策权","人类保留最终审核决策权，AI 仅输出辅助建议","无需人工介入","人类与 AI 各管一半互不干涉"],"ans":"B","why":"“人在环路”：人类保留最终审核决策权，AI 仅提供辅助建议。"},{"id":60,"mod":"AI 伦理、法律与治理","q":"AI 发展的终极目标是（　）。","opts":["取代人类","增强人类能力、实现人机协作共生","只服务于科研机构","减少人类劳动"],"ans":"B","why":"AI 发展终极目标 = 增强人类能力、实现人机协作共生。"}],"fill":[{"id":1,"segs":[["t","人工智能学科诞生的标志：1956年，约翰·麦卡锡等人在"],["b",0],["t","会议上首次提出“人工智能”这一术语，这通常被视为人工智能学科正式诞生的标志。"]],"blanks":["达特茅斯"],"raw":"人工智能学科诞生的标志：1956年，约翰·麦卡锡等人在【达特茅斯】会议上首次提出“人工智能”这一术语，这通常被视为人工智能学科正式诞生的标志。","preview":"人工智能学科诞生的标志：1956年，约翰·麦卡锡等人在【达特茅斯】会议上首次提出“人工智能”这一术语，这通常被视为人工智能学科正式诞生的标志。"},{"id":2,"segs":[["t","图灵测试：1950年，图灵提出"],["b",0],["t","，通过“人机对话能否被分辨”来判断机器是否具备智能，是经典的智能判定方法，比达特茅斯会议早6年。"]],"blanks":["图灵测试"],"raw":"图灵测试：1950年，图灵提出【图灵测试】，通过“人机对话能否被分辨”来判断机器是否具备智能，是经典的智能判定方法，比达特茅斯会议早6年。","preview":"图灵测试：1950年，图灵提出【图灵测试】，通过“人机对话能否被分辨”来判断机器是否具备智能，是经典的智能判定方法，比达特茅斯会议早6年。"},{"id":3,"segs":[["t","AI与普通程序的本质区别：普通程序主要按固定规则运行，AI更强调从"],["b",0],["t","中学习规律。"]],"blanks":["数据"],"raw":"AI与普通程序的本质区别：普通程序主要按固定规则运行，AI更强调从【数据】中学习规律。","preview":"AI与普通程序的本质区别：普通程序主要按固定规则运行，AI更强调从【数据】中学习规律。"},{"id":4,"segs":[["t","数据质量的决定性作用：业界英文俗语“Garbage in, garbage out”（垃圾进、垃圾出）强调人工智能三要素中"],["b",0],["t","质量的决定性作用。"]],"blanks":["数据"],"raw":"数据质量的决定性作用：业界英文俗语“Garbage in, garbage out”（垃圾进、垃圾出）强调人工智能三要素中【数据】质量的决定性作用。","preview":"数据质量的决定性作用：业界英文俗语“Garbage in, garbage out”（垃圾进、垃圾出）强调人工智能三要素中【数据】质量的决定性作用。"},{"id":5,"segs":[["t","深度学习概念的提出：2006年，杰弗里·辛顿（Geoffrey Hinton）等人提出"],["b",0],["t","的概念，标志着人工智能第三次浪潮的兴起。"]],"blanks":["深度学习"],"raw":"深度学习概念的提出：2006年，杰弗里·辛顿（Geoffrey Hinton）等人提出【深度学习】的概念，标志着人工智能第三次浪潮的兴起。","preview":"深度学习概念的提出：2006年，杰弗里·辛顿（Geoffrey Hinton）等人提出【深度学习】的概念，标志着人工智能第三次浪潮的兴起。"},{"id":6,"segs":[["t","AI的六大典型任务能力：使机器完成识别、理解、预测、生成、规划和"],["b",0],["t","等任务。"]],"blanks":["决策"],"raw":"AI的六大典型任务能力：使机器完成识别、理解、预测、生成、规划和【决策】等任务。","preview":"AI的六大典型任务能力：使机器完成识别、理解、预测、生成、规划和【决策】等任务。"},{"id":7,"segs":[["t","第二次浪潮的代表性技术："],["b",0],["t","系统（如医疗诊断MYCIN），高度依赖人类专家手工编写的规则。"]],"blanks":["专家"],"raw":"第二次浪潮的代表性技术：【专家】系统（如医疗诊断MYCIN），高度依赖人类专家手工编写的规则。","preview":"第二次浪潮的代表性技术：【专家】系统（如医疗诊断MYCIN），高度依赖人类专家手工编写的规则。"},{"id":8,"segs":[["t","知识获取瓶颈：专家系统陷入低谷的原因是"],["b",0],["t","获取瓶颈——很难把人类专家的隐性知识转化为显性规则。"]],"blanks":["知识"],"raw":"知识获取瓶颈：专家系统陷入低谷的原因是【知识】获取瓶颈——很难把人类专家的隐性知识转化为显性规则。","preview":"知识获取瓶颈：专家系统陷入低谷的原因是【知识】获取瓶颈——很难把人类专家的隐性知识转化为显性规则。"},{"id":9,"segs":[["t","AI幻觉：生成式AI有时会给出逻辑通顺、格式工整、看似专业，但核心信息纯属虚构的内容，且它自己并不知道哪里说错了，这一现象称为AI"],["b",0],["t","。"]],"blanks":["幻觉"],"raw":"AI幻觉：生成式AI有时会给出逻辑通顺、格式工整、看似专业，但核心信息纯属虚构的内容，且它自己并不知道哪里说错了，这一现象称为AI【幻觉】。","preview":"AI幻觉：生成式AI有时会给出逻辑通顺、格式工整、看似专业，但核心信息纯属虚构的内容，且它自己并不知道哪里说错了，这一现象称为AI【幻觉】。"},{"id":10,"segs":[["t","铝型材缺陷分类案例·数据集构成：数据集共包含"],["b",0],["t","类图像，其中1类为无缺陷合格品。"]],"blanks":["13"],"raw":"铝型材缺陷分类案例·数据集构成：数据集共包含【13】类图像，其中1类为无缺陷合格品。","preview":"铝型材缺陷分类案例·数据集构成：数据集共包含【13】类图像，其中1类为无缺陷合格品。"},{"id":11,"segs":[["t","铝型材缺陷分类案例·数据集划分：2271张图像按"],["b",0],["t","的比例划分为训练集与验证集。"]],"blanks":["9:1"],"raw":"铝型材缺陷分类案例·数据集划分：2271张图像按【9:1】的比例划分为训练集与验证集。","preview":"铝型材缺陷分类案例·数据集划分：2271张图像按【9:1】的比例划分为训练集与验证集。"},{"id":12,"segs":[["t","ResNet18的网络规模：残差网络ResNet18共包含"],["b",0],["t","个带权重的层。"]],"blanks":["18"],"raw":"ResNet18的网络规模：残差网络ResNet18共包含【18】个带权重的层。","preview":"ResNet18的网络规模：残差网络ResNet18共包含【18】个带权重的层。"},{"id":13,"segs":[["t","残差网络的核心思想：通过"],["b",0],["t","让信息跨层流动，使网络更容易优化（也是ResNet的精髓）。"]],"blanks":["跳跃连接"],"raw":"残差网络的核心思想：通过【跳跃连接】让信息跨层流动，使网络更容易优化（也是ResNet的精髓）。","preview":"残差网络的核心思想：通过【跳跃连接】让信息跨层流动，使网络更容易优化（也是ResNet的精髓）。"},{"id":14,"segs":[["t","超分辨率评价指标：单图超分辨率处理通常采用峰值信噪比评价超分效果，英文缩写为"],["b",0],["t","。"]],"blanks":["PSNR"],"raw":"超分辨率评价指标：单图超分辨率处理通常采用峰值信噪比评价超分效果，英文缩写为【PSNR】。","preview":"超分辨率评价指标：单图超分辨率处理通常采用峰值信噪比评价超分效果，英文缩写为【PSNR】。"},{"id":15,"segs":[["t","SRCNN的网络结构：案例中使用的SRCNN仅由"],["b",0],["t","个卷积层组成，是轻量级的经典超分网络。"]],"blanks":["3"],"raw":"SRCNN的网络结构：案例中使用的SRCNN仅由【3】个卷积层组成，是轻量级的经典超分网络。","preview":"SRCNN的网络结构：案例中使用的SRCNN仅由【3】个卷积层组成，是轻量级的经典超分网络。"},{"id":16,"segs":[["t","国产代表性大模型：由深度求索（DeepSeek）公司推出的人工智能模型是"],["b",0],["t","。"]],"blanks":["DeepSeek"],"raw":"国产代表性大模型：由深度求索（DeepSeek）公司推出的人工智能模型是【DeepSeek】。","preview":"国产代表性大模型：由深度求索（DeepSeek）公司推出的人工智能模型是【DeepSeek】。"},{"id":17,"segs":[["t","token：大语言模型在处理文本时使用的基本单位（如词或子词）称为"],["b",0],["t","。"]],"blanks":["token"],"raw":"token：大语言模型在处理文本时使用的基本单位（如词或子词）称为【token】。","preview":"token：大语言模型在处理文本时使用的基本单位（如词或子词）称为【token】。"},{"id":18,"segs":[["t","上下文窗口：大语言模型一次能够处理的token数量范围通常称为"],["b",0],["t","。"]],"blanks":["上下文窗口"],"raw":"上下文窗口：大语言模型一次能够处理的token数量范围通常称为【上下文窗口】。","preview":"上下文窗口：大语言模型一次能够处理的token数量范围通常称为【上下文窗口】。"},{"id":19,"segs":[["t","泛化性：大语言模型能够适应不同任务和领域的特性称为"],["b",0],["t","。"]],"blanks":["泛化性"],"raw":"泛化性：大语言模型能够适应不同任务和领域的特性称为【泛化性】。","preview":"泛化性：大语言模型能够适应不同任务和领域的特性称为【泛化性】。"},{"id":20,"segs":[["t","少样本提示法：在提示词中提供少量任务示例以引导模型输出，这种方法称为"],["b",0],["t","。"]],"blanks":["少样本提示法"],"raw":"少样本提示法：在提示词中提供少量任务示例以引导模型输出，这种方法称为【少样本提示法】。","preview":"少样本提示法：在提示词中提供少量任务示例以引导模型输出，这种方法称为【少样本提示法】。"},{"id":21,"segs":[["t","AIGC的三大核心能力：可概括为“写、"],["b",0],["t","、"],["b",1],["t","”三大生产力工具。"]],"blanks":["画","剪"],"raw":"AIGC的三大核心能力：可概括为“写、【画】、【剪】”三大生产力工具。","preview":"AIGC的三大核心能力：可概括为“写、【画】、【剪】”三大生产力工具。"},{"id":22,"segs":[["t","提示词工程的万能公式：“角色 + "],["b",0],["t"," + 细节 + 格式”。"]],"blanks":["任务"],"raw":"提示词工程的万能公式：“角色 + 【任务】 + 细节 + 格式”。","preview":"提示词工程的万能公式：“角色 + 【任务】 + 细节 + 格式”。"},{"id":23,"segs":[["t","AIGC的三种部署模式：现阶段主要有云端托管、企业私有化和"],["b",0],["t","部署三种模式。"]],"blanks":["个人轻量化"],"raw":"AIGC的三种部署模式：现阶段主要有云端托管、企业私有化和【个人轻量化】部署三种模式。","preview":"AIGC的三种部署模式：现阶段主要有云端托管、企业私有化和【个人轻量化】部署三种模式。"},{"id":24,"segs":[["t","GAN的组成与对抗训练：生成对抗网络（GAN）由"],["b",0],["t","和判别器两个神经网络组成，二者通过不断的对抗训练，最终使生成器能够生成以假乱真的图像。"]],"blanks":["生成器"],"raw":"GAN的组成与对抗训练：生成对抗网络（GAN）由【生成器】和判别器两个神经网络组成，二者通过不断的对抗训练，最终使生成器能够生成以假乱真的图像。","preview":"GAN的组成与对抗训练：生成对抗网络（GAN）由【生成器】和判别器两个神经网络组成，二者通过不断的对抗训练，最终使生成器能够生成以假乱真的图像。"},{"id":25,"segs":[["t","AI音视频生成的四大技术难点：需要重点解决"],["b",0],["t","一致性、运动连贯性、长视频生成和细节质量。"]],"blanks":["时序"],"raw":"AI音视频生成的四大技术难点：需要重点解决【时序】一致性、运动连贯性、长视频生成和细节质量。","preview":"AI音视频生成的四大技术难点：需要重点解决【时序】一致性、运动连贯性、长视频生成和细节质量。"},{"id":26,"segs":[["t","AI智能体的三类核心能力："],["b",0],["t","、"],["b",1],["t","和"],["b",2],["t","。"]],"blanks":["感知","决策","行动"],"raw":"AI智能体的三类核心能力：【感知】、【决策】和【行动】。","preview":"AI智能体的三类核心能力：【感知】、【决策】和【行动】。"},{"id":27,"segs":[["t","智能体发展的三个阶段：由“规则驱动”向“理解驱动”演进，包括规则驱动、数据驱动和"],["b",0],["t","驱动三个阶段。"]],"blanks":["大模型"],"raw":"智能体发展的三个阶段：由“规则驱动”向“理解驱动”演进，包括规则驱动、数据驱动和【大模型】驱动三个阶段。","preview":"智能体发展的三个阶段：由“规则驱动”向“理解驱动”演进，包括规则驱动、数据驱动和【大模型】驱动三个阶段。"},{"id":28,"segs":[["t","零代码开发的通俗理解：常被理解为“"],["b",0],["t","”——把平台提供的模型、知识库、插件、工作流等模块组合起来。"]],"blanks":["搭积木"],"raw":"零代码开发的通俗理解：常被理解为“【搭积木】”——把平台提供的模型、知识库、插件、工作流等模块组合起来。","preview":"零代码开发的通俗理解：常被理解为“【搭积木】”——把平台提供的模型、知识库、插件、工作流等模块组合起来。"},{"id":29,"segs":[["t","零代码平台的五大核心功能：围绕创建任务、设置触发条件、连接工具、组织流程和"],["b",0],["t","展开。"]],"blanks":["发布应用"],"raw":"零代码平台的五大核心功能：围绕创建任务、设置触发条件、连接工具、组织流程和【发布应用】展开。","preview":"零代码平台的五大核心功能：围绕创建任务、设置触发条件、连接工具、组织流程和【发布应用】展开。"},{"id":30,"segs":[["t","智能体运行的六个步骤（OpenClaw概括）：触发、准备、理解、行动、反馈和"],["b",0],["t","。"]],"blanks":["留痕"],"raw":"智能体运行的六个步骤（OpenClaw概括）：触发、准备、理解、行动、反馈和【留痕】。","preview":"智能体运行的六个步骤（OpenClaw概括）：触发、准备、理解、行动、反馈和【留痕】。"},{"id":31,"segs":[["t","AI发展的全景阶段：自20世纪50年代诞生以来，经历了从规则驱动、统计学习到"],["b",0],["t","、大语言模型等多个发展阶段。"]],"blanks":["深度学习"],"raw":"AI发展的全景阶段：自20世纪50年代诞生以来，经历了从规则驱动、统计学习到【深度学习】、大语言模型等多个发展阶段。","preview":"AI发展的全景阶段：自20世纪50年代诞生以来，经历了从规则驱动、统计学习到【深度学习】、大语言模型等多个发展阶段。"},{"id":32,"segs":[["t","工科大一学生AI能力发展的三个阶段：启蒙与基础认知阶段、"],["b",0],["t","、创新与前沿探索阶段。"]],"blanks":["进阶与专业应用阶段"],"raw":"工科大一学生AI能力发展的三个阶段：启蒙与基础认知阶段、【进阶与专业应用阶段】、创新与前沿探索阶段。","preview":"工科大一学生AI能力发展的三个阶段：启蒙与基础认知阶段、【进阶与专业应用阶段】、创新与前沿探索阶段。"},{"id":33,"segs":[["t","最易融入AI（实现自动化）的四类任务特征：高度重复、规则明确、"],["b",0],["t","、不需要复杂人际互动。"]],"blanks":["依赖模式识别且数据充足"],"raw":"最易融入AI（实现自动化）的四类任务特征：高度重复、规则明确、【依赖模式识别且数据充足】、不需要复杂人际互动。","preview":"最易融入AI（实现自动化）的四类任务特征：高度重复、规则明确、【依赖模式识别且数据充足】、不需要复杂人际互动。"},{"id":34,"segs":[["t","大学生的第三项基础技能：“"],["b",0],["t","”应当是继“会不会用电脑”和“会不会上网”之后的第三项基础技能。"]],"blanks":["会不会用AI"],"raw":"大学生的第三项基础技能：“【会不会用AI】”应当是继“会不会用电脑”和“会不会上网”之后的第三项基础技能。","preview":"大学生的第三项基础技能：“【会不会用AI】”应当是继“会不会用电脑”和“会不会上网”之后的第三项基础技能。"},{"id":35,"segs":[["t","计算思维的四个要素：抽象、分解、模式识别和"],["b",0],["t","。"]],"blanks":["算法设计"],"raw":"计算思维的四个要素：抽象、分解、模式识别和【算法设计】。","preview":"计算思维的四个要素：抽象、分解、模式识别和【算法设计】。"},{"id":36,"segs":[["t","消除算法偏见的三个技术阶段：数据预处理、"],["b",0],["t","、后处理优化。"]],"blanks":["模型训练优化"],"raw":"消除算法偏见的三个技术阶段：数据预处理、【模型训练优化】、后处理优化。","preview":"消除算法偏见的三个技术阶段：数据预处理、【模型训练优化】、后处理优化。"},{"id":37,"segs":[["t","区块链技术：通过"],["b",0],["t","（分布式账本与加密算法），实现数据的“可追溯但不可篡改”。"]],"blanks":["区块链"],"raw":"区块链技术：通过【区块链】（分布式账本与加密算法），实现数据的“可追溯但不可篡改”。","preview":"区块链技术：通过【区块链】（分布式账本与加密算法），实现数据的“可追溯但不可篡改”。"},{"id":38,"segs":[["t","AI应用的最终体验主体：从“被动接受”到“主动迭代”，"],["b",0],["t","是人工智能技术应用的最终体验主体。"]],"blanks":["用户"],"raw":"AI应用的最终体验主体：从“被动接受”到“主动迭代”，【用户】是人工智能技术应用的最终体验主体。","preview":"AI应用的最终体验主体：从“被动接受”到“主动迭代”，【用户】是人工智能技术应用的最终体验主体。"},{"id":39,"segs":[["t","负责任的AI使用：核心是坚守"],["b",0],["t","的底线，将合规意识、伦理意识、责任意识融入AI使用的全流程。"]],"blanks":["技术向善"],"raw":"负责任的AI使用：核心是坚守【技术向善】的底线，将合规意识、伦理意识、责任意识融入AI使用的全流程。","preview":"负责任的AI使用：核心是坚守【技术向善】的底线，将合规意识、伦理意识、责任意识融入AI使用的全流程。"}],"essay":[{"id":1,"chap":"第一章","q":"某智慧农业科技公司计划开发一套“农作物病虫害智能诊断系统”。农民只需用手机拍下农作物的叶片照片上传，系统即可自动识别出病虫害类型并给出用药建议。项目初期，团队使用网络上公开的植物病理数据集训练了一个深度学习模型，并在实验室的高性能GPU服务器上取得了95%的测试准确率。然而，当系统实际部署到偏远地区的农田进行测试时，由于农田光线复杂、拍摄角度多样、且新增了部分罕见病害，系统的实际识别准确率骤降至60%，经常出现漏诊和误诊；同时，由于部分老旧手机算力不足，APP经常卡顿甚至崩溃。\n\n（1）请简述人工智能的三大核心要素，并结合上述材料，分别说明这三大要素在该系统中具体对应什么？\n\n（2）结合材料分析，为什么系统在实验室表现很好，到了实际农田却“水土不服”？这反映了三大要素之间的什么关系？\n\n（3）如果你是该项目负责人，请结合人工智能三要素，给出至少三条具体的系统优化与改进方案。","a":"1. 三要素及对应体现\n\n三要素：数据、算法、算力。\n\n数据：网络收集的公开病理图像数据、实际农田拍摄的叶片照片。\n\n算法：用于图像特征提取和分类的深度学习模型（如卷积神经网络CNN）。\n\n算力：实验室训练模型的高性能GPU服务器，以及运行APP的农民手机终端。\n\n2. 现象分析与要素关系\n\n原因分析：实验室数据（公开数据集）往往环境单一、标注清晰，模型在训练集上表现好，但在真实复杂的农田环境中（光照、遮挡、罕见病害）出现了严重的过拟合，导致泛化能力差；同时终端算力不足导致无法支撑复杂模型的运行。\n\n要素关系：这反映了三要素相互依存、缺一不可的协同关系。仅有好算法和强算力，如果没有高质量、贴合实际场景的数据，模型就是“空中楼阁”；而仅有复杂算法，若没有匹配的算力支撑，也无法真正落地应用。\n\n3. 改进方案\n\n数据层面：收集真实农田环境下的病害图片（数据增强），补充罕见病害的样本，对数据进行清洗和高质量的人工标注，构建更贴合实际场景的训练集。\n\n算法层面：针对农田环境复杂、模型“死记硬背”实验室数据导致泛化能力差的问题（即过拟合），应优化或更换更合适的算法模型。\n\n算力层面：训练阶段可使用云端算力调度，部署阶段可采取“端云协同”模式（手机端只负责初步识别，复杂图片上传云端计算），适配老旧手机的算力短板。\n\n场景层面：结合业务反馈，建立数据闭环，不断用新识别的错误样本迭代更新模型。"},{"id":2,"chap":"第三章","q":"请结合课程所学，围绕“人工智能能做什么、不能做什么、应当怎样用”谈谈你的认识。要求：\n（1）列举四种AI典型应用能力，并分别说明其适用场景；\n（2）结合自身学习实际，谈谈应如何正确、合理地使用AI工具。","a":"（1）典型应用能力及适用场景（4分，每种1分，答出四种即可）：\n①知识问答答疑：概念理解、课程自学中的多轮追问，降低信息获取成本；\n②文本写作辅助：学习报告、课程总结、活动通知、演讲稿等初稿撰写与润色；\n③会议纪要生成：课堂讨论、小组研讨、工作会议的录音转写与要点提炼；\n④文档速读总结：论文研读、报告分析、资料整理，快速提炼主旨与关键结论；\n⑤AI绘画、AI视频生成：壁纸与素材设计、创意配图、短视频制作；\n⑥代码编写辅助：编程入门、课程作业、小型项目开发与代码纠错；\n⑦图像内容识别：物品辨识、场景判断、未知事物查询；\n⑧翻译润色、图片智能修图、PPT生成、Excel公式辅助、计划清单制定、思维导图生成等。\n\n（2）正确使用（5分）：\n①把AI当作辅助工具而非“答案库”，对结果保持判断，不盲目照搬（1分）；\n②对专业知识点、政策法规、学术引用等严谨内容，到权威平台或官方渠道核对，避免被“幻觉”带偏（1分）；\n③复杂任务拆解为小步骤，分步生成、人工复核，并在指令中写清范围、场景、目标与格式要求（1分）；\n④遵守学术诚信，不直接用AI代写作业和论文，按要求说明AI使用情况（1分）；\n⑤保护个人隐私，不上传身份证号、学号、私人文档等敏感信息；并按需求选择合适的平台，如文档处理用千问、编程与推理用DeepSeek、全场景创作与办公用豆包（1分）。"},{"id":3,"chap":"第四章","q":"某学生计划使用大语言模型辅助完成一份“校园科技活动策划方案”。请结合大语言模型的应用能力和提示词设计方法，论述：（1）大语言模型在策划过程中可以提供哪些帮助（至少三项）；（2）按照“角色—任务—背景—要求”框架设计一条完整、可执行的提示词；（3）说明如何检查和改进模型生成的方案。","a":"参考答案及评分标准（15分）：\n（1）应用能力（3分）：可辅助构思活动主题、梳理活动流程、编写宣传文案、整理人员分工与物资清单等，任答三项合理内容，每项1分。\n（2）提示词设计（8分）：角色明确（2分）、任务清晰（2分）、背景具体（2分）、输出要求明确（2分）。示例：你是一名高校校园活动策划人员，请为面向大一学生的科技体验活动制定方案。活动时长2小时，使用学校现有教室及电脑，目标是提升学生对人工智能的认识。请按活动目标、时间安排、实施流程、人员分工、物资清单和风险预案六部分输出，语言简洁，方案切实可行。\n（3）检查与改进（4分）：核实关键事实及资源条件（2分），根据活动需求检查方案完整性与可行性（1分），针对不足补充背景或调整提示词并迭代生成（1分）。其他合理答案酌情给分。"},{"id":4,"chap":"第五章","q":"按核心能力与应用模式，人工智能的发展可划分为哪三个阶段？请写出各阶段的名称，并用一句话概括其核心能力。","a":"1、分析式 AI：\"感知\"和\"理解\"——从已有数据中提取规律和信息，不能创造新东西 ；2、决策式 AI：\"判断\"和\"选择\"——在给定目标和约束下寻找最优解，但不能自主设定新目标；3、生成式 AI：\"创造\"和\"生成\"——学习数据分布，创造全新的数字内容。"},{"id":5,"chap":"第六章","q":"以“自动提醒上课”为例，说明AI智能体如何体现“感知、决策、行动”三要素","a":"感知：以“自动提醒上课”为例，智能体可以读取课表、学生名单、时间安排、消息入口等信息。\n\n决策：大语言模型理解“提醒上课”的任务目标，判断提醒谁、何时提醒、提醒内容是什么、是否需要调用日历或消息工具。\n\n行动：智能体生成提醒文案，调用消息接口或日历接口发送通知，并反馈执行结果、记录运行状态。"},{"id":6,"chap":"第七章","q":"论述AI时代工科学生应具备的六个核心能力，并说明它们之间的相互关系。","a":"：①AI素养与认知能力；②计算思维与算法理解能力；③数据处理与分析能力；④跨学科融合与应用创新能力；⑤AI伦理与社会责任意识；⑥人机协同与提示词工程能力。相互关系：这些能力并非孤立存在，而是相互关联、相互促进的有机整体。AI素养是基础，计算思维和数据处理是技术支撑，跨学科融合是应用方向，伦理意识是保障，人机协同则是提升效率的手段。工科学生应在大学期间有意识地培养这些能力，为未来职业发展奠定基础。"},{"id":7,"chap":"第八章","q":"结合医疗 AI 辅助诊断场景，谈谈如何兼顾 AI 技术创新与人工智能伦理要求。","a":"1. 隐私层面：遵守最小必要原则，医疗数据做好保护；使用联邦学习等技术，患者原始数据不出本地，避免医疗隐私泄露；遵守个人信息保护相关法规。\n2. 算法公平层面：训练数据集保证样本多样性，避免不同人群样本失衡，消除数据偏见；开展算法公平评估。\n3. 决策透明层面：采用可解释 AI，高亮病灶、给出判断依据，打破算法黑箱；诊断逻辑可追溯。\n4. 人机协作层面：落实 “人在环路”，AI 只输出辅助诊断建议，执业医生掌握最终诊断决策权，AI 不能直接替代医生做诊疗结论。\n5. 治理层面：引入伦理审查，建立反馈监测机制，持续监测模型运行风险，完善事故追责机制。"}]};
+const LS_KEY = "ai_tiku_wrong_v1";
+
+/* ---------- 全局状态 ---------- */
+const S = {
+  type:"all", mod:"all", mode:"order",
+  order:[],            // 当前队列：{t:"mc"|"fill"|"essay", i:idx}
+  pos:0,
+  done:new Set(),      // 已回答的 `<t>:<i>`，防止重复计分
+  correct:new Set(),
+  wrong:new Set(),     // 本次会话答错
+  sess:{done:0, ok:0, err:0, wrongIDs:new Set()},
+  exam:null,           // {mode:boolean, start:ts, score:0, picked:[]}
+};
+
+/* ---------- 工具 ---------- */
+function byKey(t,i){return t+":"+i}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* 安全存储：部分手机浏览器/内置 webview 禁用 localStorage，异常时回退到内存 */
+const Store = (function(){
+  let mem = {};
+  let ok = true;
+  try {
+    const t = "__probe__";
+    localStorage.setItem(t,"1"); localStorage.removeItem(t);
+  } catch(e){ ok = false; }
+  return {
+    get(k){ if(ok){ try{ return localStorage.getItem(k); }catch(e){} } return (k in mem)? mem[k] : null; },
+    set(k,v){ if(ok){ try{ localStorage.setItem(k,String(v)); return; }catch(e){} } mem[k]=String(v); },
+    remove(k){ mem[k]=undefined; delete mem[k]; if(ok){ try{ localStorage.removeItem(k); }catch(e){} } },
+  };
+})();
+function getWrong(){try{return JSON.parse(Store.get(LS_KEY)||"[]")}catch(e){return []}}
+function setWrong(list){Store.set(LS_KEY,JSON.stringify(list))}
+function inWrong(t,i){return getWrong().some(w=>w.t===t&&w.i===i)}
+function addWrong(t,i){const l=getWrong();if(!l.some(w=>w.t===t&&w.i===i)){l.push({t,i});setWrong(l)}}
+function removeWrong(t,i){setWrong(getWrong().filter(w=>! (w.t===t&&w.i===i)))}
+/* 安全确认：内置 webview 无 confirm 时直接放行 */
+function ask(msg){
+  try { return window.confirm(msg); }
+  catch(e){ return true; }
+}
+function signal(msg){
+  try { alert(msg); } catch(e){ /* noop */ }
+}
+
+/* ---------- 问卷构建 ---------- */
+function allItems(){
+  const r=[];
+  DATA.mc.forEach((x,i)=>r.push({t:"mc",i}));
+  DATA.fill.forEach((x,i)=>r.push({t:"fill",i}));
+  DATA.essay.forEach((x,i)=>r.push({t:"essay",i}));
+  return r;
+}
+function filterItems(){
+  let r=allItems();
+  if(S.type==="wrong"){ r=r.filter(x=>inWrong(x.t,x.i)); }
+  else if(S.type!=="all"){ r=r.filter(x=>x.t===S.type); }
+  if(S.mod!=="all" && (S.type==="all"||S.type==="mc")){
+    r=r.filter(x=>{if(x.t!=="mc")return true;return DATA.mc[x.i].mod===S.mod});
+  }
+  return r;
+}
+function buildOrder(){
+  const items=filterItems();
+  S.order = S.mode==="rand" ? shuffle(items) : items;
+  S.pos = Math.min(S.pos, Math.max(0,S.order.length-1));
+}
+function refreshOrderAndRender(){
+  buildOrder();
+  if(S.order.length===0){renderEmpty();return}
+  render(S.pos);
+  updatePager();
+}
+
+/* ---------- 渲染 ---------- */
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function renderEmpty(){
+  document.getElementById("meta").innerHTML="";
+  document.getElementById("qbody").innerHTML=`<div style="text-align:center;color:#9ca3af;padding:36px 0">
+    <div style="font-size:38px;margin-bottom:10px">📭</div>
+    当前筛选下没有题目。<br>试试切换题型、模块，或「清空错题本」。</div>`;
+  document.getElementById("fb").className="fb";
+  document.getElementById("actions").innerHTML="";
+  document.getElementById("pageInfo").textContent="0 题";
+  document.getElementById("prog").style.width="0%";
+}
+
+function render(idx){
+  if(idx<0||idx>=S.order.length){return }
+  const {t,i}=S.order[idx];
+  const item = t==="mc"?DATA.mc[i] : t==="fill"?DATA.fill[i] : DATA.essay[i];
+  const meta=document.getElementById("meta");
+  const tagMap={mc:["选择题","mc"],fill:["填空题","fill"],essay:["论述题","essay"]};
+  let html=`<span class="tag ${tagMap[t][1]}">${tagMap[t][0]}</span>`;
+  if(t==="mc")html+=`<span class="tag mod">${esc(item.mod)}</span>`;
+  if(t==="essay")html+=`<span class="tag mod">${esc(item.chap)}</span>`;
+  if(inWrong(t,i))html+=`<span class="tag" style="background:#fef2f2;color:#dc2626">错题</span>`;
+  meta.innerHTML=html;
+
+  if(t==="mc") renderMC(item,i);
+  else if(t==="fill") renderFill(item,i);
+  else renderEssay(item,i);
+  updatePager();
+}
+
+function renderMC(item, i){
+  const key=byKey("mc",i);
+  const done=S.done.has(key);
+  const sel = S._sel && S._sel.key===key ? S._sel.a : null;
+  let html=`<div class="qtxt"><span class="qn">第 ${S.pos+1} 题 · 单选</span>${esc(item.q)}</div>`;
+  html+='<div id="opts">';
+  item.opts.forEach((op,k)=>{
+    const L="ABCD"[k];
+    let cls="opt";
+    if(done){
+      if(L===item.ans)cls+=" ok";
+      else if(sel===L)cls+=" err";
+      else cls+="";
+    }else if(sel===L)cls+=" selected";
+    html+=`<button class="${cls}" data-k="${L}" ${done?"disabled":""}><span class="k">${L}</span>${esc(op)}</button>`;
+  });
+  html+='</div>';
+  document.getElementById("qbody").innerHTML=html;
+  if(!done){
+    document.querySelectorAll("#opts .opt").forEach(b=>{
+      b.onclick=()=>answerMC(item,i,b.dataset.k);
+    });
+  }
+  document.getElementById("fb").className="fb";
+  document.getElementById("actions").innerHTML="";
+
+  if(done){
+    finishMCUI(item, sel);
+  }
+}
+function answerMC(item,i,L){
+  S._sel={key:byKey("mc",i),a:L};
+  S.done.add(byKey("mc",i));
+  if(L===item.ans){S.correct.add(byKey("mc",i));}else{
+    S.wrong.add(byKey("mc",i));S.sess.wrongIDs.add(byKey("mc",i));addWrong("mc",i);
+  }
+  if(S.exam){ S.exam.score += (L===item.ans?1:0); renderMC(item,i); /* 考试模式答完自动切下一题 */ }
+  else{ renderMC(item,i); finishMCUI(item,L); }
+  updateStats();
+  if(S.exam){ setTimeout(()=>{ next(true); },300); }
+}
+function finishMCUI(item,sel){
+  const ok = sel===item.ans;
+  const fb=document.getElementById("fb");
+  fb.className="fb show "+(ok?"good":"bad");
+  let t = ok? "✓ 回答正确！" : "✗ 回答错误，正确答案是 "+item.ans+"。";
+  // 将选项文本更新标注
+  document.querySelectorAll("#opts .opt").forEach(b=>{b.disabled=true});
+  const whyHtml = item.why? `<div class="why"><b>解析：</b>${esc(item.why)}</div>`:"";
+  fb.innerHTML=`<div class="t">${t}</div>${ok?" ":`<div>你的答案：${esc(sel||"")}</div>`}${whyHtml}`;
+  const act=document.getElementById("actions");
+  if(!ok){
+    act.innerHTML=`<button class="btn ghost small" onclick="markMastered('mc',${item.id})">移出错题本 ✓</button>`;
+  }
+  document.getElementById("fb").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+/* ---------- 填空题渲染 ---------- */
+function renderFill(item,i){
+  const key=byKey("fill",i);
+  const done=S.done.has(key);
+  let html=`<div class="qtxt"><span class="qn">第 ${S.pos+1} 题 · 填空</span>请根据视频/知识点内容填写空缺：</div>`;
+  html+='<div class="fq" id="fq">';
+  item.segs.forEach(seg=>{
+    if(seg[0]==="t"){ html+=esc(seg[1]); }
+    else {
+      const v = (S._fillVals && S._fillVals[key]) ? esc(S._fillVals[key][seg[1]]||"") : "";
+      html+=`<input type="text" id="fb-${seg[1]}" data-b="${seg[1]}" maxlength="40" value="${v}" ${done?"disabled":""}>`;
+    }
+  });
+  html+='</div>';
+  document.getElementById("qbody").innerHTML=html;
+  document.getElementById("fb").className="fb";
+  document.getElementById("actions").innerHTML="";
+
+  if(done){
+    // 已提交过：显示上次结果
+    const prev=S._fillRes && S._fillRes.key===key ? S._fillRes : null;
+    markFillResult(item, prev? prev.good:null);
+    return;
+  }
+  document.getElementById("actions").innerHTML=`<button class="btn primary" id="fillSubmit">提交答案</button>
+    <button class="btn ghost" id="fillHint">提示</button>`;
+  document.getElementById("fillSubmit").onclick=()=>submitFill(item,i);
+  document.getElementById("fillHint").onclick=()=>{
+    const fq=document.getElementById("fq");
+    fq.querySelectorAll("input").forEach(inp=>{
+      if(!inp.value){inp.placeholder="?";inp.className="ghost-in"}
+    });
+    const hint=item.blanks.map((b,k)=>(k+1)+"空："+b).join("　");
+    const fb=document.getElementById("fb");
+    fb.className="fb show";
+    fb.innerHTML=`<div class="t">提示</div><div class="why">${esc(hint)}</div>`;
+  };
+}
+function submitFill(item,i){
+  const key=byKey("fill",i);
+  const fq=document.getElementById("fq");
+  if(!fq)return;
+  const good=[];
+  const vals=[];
+  let allOk=true;
+  fq.querySelectorAll("input").forEach(inp=>{
+    const k=parseInt(inp.dataset.b,10);
+    const v=inp.value.trim();
+    vals[k]=v;
+    const ok = norm(v)===norm(item.blanks[k]);
+    good[k]=ok;
+    if(!ok)allOk=false;
+    inp.className = ok?"ok":"err";
+    inp.disabled=true;
+  });
+  S._fillVals = S._fillVals||{};
+  S._fillVals[key]=vals;
+  S.done.add(key);
+  S._fillRes={key,good};
+  if(allOk){S.correct.add(key);}else{S.wrong.add(key);S.sess.wrongIDs.add(key);addWrong("fill",i)}
+  markFillResult(item,good);
+  updateStats();
+  if(S.exam){
+    S.exam.score += allOk?2:0;
+    setTimeout(()=>{ next(true); },500);
+  }
+}
+function norm(v){return String(v||"").trim().toLowerCase().replace(/[\s，,。.；;：:、]+/g,"")}
+function markFillResult(item,good){
+  const fb=document.getElementById("fb");
+  const allOk = good && good.every(Boolean);
+  fb.className="fb show "+(allOk?"good":"bad");
+  if(good){
+    fb.innerHTML = allOk
+      ? `<div class="t">✓ 回答正确！</div>`
+      : `<div class="t">✗ 有填写不正确的空</div>
+         <div class="why"><b>参考答案：</b>${esc(item.blanks.map((b,k)=>(k+1)+"空："+b).join("；"))}</div>`;
+  } else {
+    // 状态丢失（如页面刷新后）——仅展示参考答案，不作对错判定
+    fb.innerHTML = `<div class="t">参考答案</div>
+       <div class="why">${esc(item.blanks.map((b,k)=>(k+1)+"空："+b).join("；"))}</div>`;
+  }
+  // 显示完整正确句
+  const fq=document.getElementById("fq");
+  if(fq){
+    item.segs.forEach(seg=>{
+      if(seg[0]==="b"){ const inp=document.getElementById("fb-"+seg[1]); if(inp&&!inp.value){inp.value=item.blanks[seg[1]];inp.className="ok"} }
+    });
+  }
+  const act=document.getElementById("actions");
+  act.innerHTML=``;
+  if(good && !allOk){
+    act.innerHTML=`<button class="btn ghost small" onclick="markMastered('fill',${item.id})">移出错题本 ✓</button>`;
+  }
+}
+
+/* ---------- 论述题渲染 ---------- */
+function renderEssay(item,i){
+  const key=byKey("essay",i);
+  const html=`<div class="qtxt"><span class="qn">第 ${S.pos+1} 题 · 论述</span>${esc(item.q)}</div>`;
+  document.getElementById("qbody").innerHTML=html;
+  document.getElementById("fb").className="fb";
+  document.getElementById("actions").innerHTML=`
+    <button class="btn primary" id="showAns">查看参考答案</button>
+    <button class="btn ghost" id="essayDone">标记为已复习 ✓</button>`;
+  const ansBox=`<div class="answer-box" id="ansBox"><div class="ab-head">参考答案</div>${esc(item.a)}</div>`;
+  const holder=document.createElement("div");
+  holder.innerHTML=ansBox;
+  const qcard=document.querySelector(".qcard");
+  // 插入到 actions 之前
+  const existing=document.getElementById("ansBox"); if(existing)existing.remove();
+  const actions=document.getElementById("actions");
+  actions.insertAdjacentElement("beforebegin", holder.firstChild);
+  document.getElementById("showAns").onclick=()=>{
+    const ab=document.getElementById("ansBox");ab.classList.toggle("show");
+  };
+  document.getElementById("essayDone").onclick=()=>{
+    S.done.add(key);S.correct.add(key);
+    updateStats();next(true);
+  };
+}
+
+/* ---------- 导航 ---------- */
+function updatePager(){
+  const total=S.order.length;
+  document.getElementById("pageInfo").textContent = total? `第 ${S.pos+1} / ${total} 题` : "0 题";
+  document.getElementById("prevBtn").disabled = S.pos<=0;
+  const last = S.pos>=total-1;
+  document.getElementById("nextBtn").textContent = last? "完成 ✔" : "下一题 ›";
+  // 进度条 = 已答 / 总数
+  let answered=0;
+  S.order.forEach(x=>{ if(S.done.has(byKey(x.t,x.i)))answered++; });
+  const pct= total? (answered/total*100):0;
+  document.getElementById("prog").style.width=pct+"%";
+  // 考试模式标题
+  if(S.exam && !S.exam.finished){
+    const left=total-S.pos;
+    document.getElementById("nextBtn").textContent = `下一题（剩 ${left}）›`;
+  }
+}
+function prev(){ if(S.pos>0){S.pos--;render(S.pos);} }
+function next(force){
+  if(S.pos < S.order.length-1){S.pos++;render(S.pos);}
+  else if(force||S.exam){
+    // 到达末尾
+    if(S.exam && !S.exam.finished){ finishExam(); }
+    else { showFinishToast(); S.pos=0; if(S.mode!=="exam"){} }
+  }
+}
+function showFinishToast(){
+  const fb=document.getElementById("fb");
+  fb.className="fb show good";
+  fb.innerHTML=`<div class="t">🎉 本组题目已全部完成！</div>
+    <div class="why">答对 <b>${S.sess.ok}</b> 题 / 总 ${S.order.length} 题，正确率 <b>${rate()}</b>。可切换题型继续刷题，或重新开始。</div>`;
+  setTimeout(()=>{S.pos=0;render(0)},1200);
+}
+
+/* ---------- 统计 ---------- */
+function rate(){return S.sess.done? Math.round(S.sess.ok/S.sess.done*100)+"%":"–"}
+function updateStats(){
+  S.sess.done=S.done.size;
+  S.sess.ok=S.correct.size;
+  S.sess.err=S.wrong.size;
+  document.getElementById("stDone").textContent=S.sess.done;
+  document.getElementById("stOk").textContent=S.sess.ok;
+  document.getElementById("stErr").textContent=S.sess.err;
+  document.getElementById("stRate").textContent=rate();
+  const wb=getWrong();
+  document.getElementById("stWrong").textContent=wb.length;
+  document.getElementById("wrongBadge").textContent=wb.length? "( "+wb.length+" )":"";
+}
+function markMastered(t,id){
+  const idx = t==="mc"? DATA.mc.findIndex(x=>x.id===id) : DATA.fill.findIndex(x=>x.id===id);
+  if(idx>=0) removeWrong(t,idx);
+  updateStats();
+  document.getElementById("actions").innerHTML=`<span style="color:#16a34a;font-size:13px">已移出错题本 ✓</span>`;
+}
+
+/* ---------- 模式 ---------- */
+function setType(t){
+  S.type=t;
+  document.querySelectorAll(".chip[data-type]").forEach(c=>c.classList.toggle("on",c.dataset.type===t));
+  document.getElementById("modSel").style.display = (t==="mc"||t==="all")? "inline-block":"none";
+  S.mode = S.mode==="exam" ? "order" : S.mode;
+  refreshOrderAndRender();
+}
+function setMode(m){
+  S.mode=m;
+  document.getElementById("btnOrder").classList.toggle("on",m==="order");
+  document.getElementById("btnRand").classList.toggle("on",m==="rand");
+  refreshOrderAndRender();
+}
+function markExamBtn(){document.getElementById("btnExam").classList.toggle("on",!!S.exam)}
+function startExam(){
+  if(ask("开始模拟考试：随机抽取 40 道选择题，每题 1 分。答题后立即显示解析；全部答完自动交卷显示成绩。是否开始？")){
+    S.exam={score:0,start:Date.now(),finished:false};
+    S.type="mc";setType("mc");
+    S.mode="exam";
+    S.order = shuffle(DATA.mc.map((x,i)=>({t:"mc",i}))).slice(0,40);
+    S.pos=0;
+    markExamBtn();
+    document.getElementById("btnOrder").classList.remove("on");
+    document.getElementById("btnRand").classList.remove("on");
+    updatePager();
+    render(0);
+  }
+}
+function finishExam(){
+  if(!S.exam)return;
+  S.exam.finished=true;
+  const secs=Math.round((Date.now()-S.exam.start)/1000);
+  const total=S.order.length;
+  const ok=S.exam.score;
+  document.getElementById("examTitle").textContent="模拟考试完成";
+  document.getElementById("examScore").textContent=ok;
+  document.getElementById("examTotal").textContent=total;
+  document.getElementById("examOk").textContent=ok;
+  document.getElementById("examBad").textContent=total-ok;
+  document.getElementById("examTime").textContent=secs;
+  document.getElementById("examRate").textContent=Math.round(ok/total*100)+"%";
+  document.getElementById("examOverlay").classList.add("show");
+}
+function closeExam(){ document.getElementById("examOverlay").classList.remove("show"); S.exam=null;markExamBtn();setMode("order");refreshOrderAndRender(); }
+function restartExam(){ document.getElementById("examOverlay").classList.remove("show"); startExam(); }
+
+/* ---------- 重置 ---------- */
+function resetAll(){
+  if(!ask("重置当前答题进度（统计与高亮将被清空，错题本保留）？"))return;
+  S.done.clear();S.correct.clear();S.wrong.clear();S.sess={done:0,ok:0,err:0,wrongIDs:new Set()};S._sel=null;S._fillRes=null;
+  updateStats();refreshOrderAndRender();
+}
+function clearWrong(){
+  if(!ask("确定清空错题本？"))return;
+  Store.remove(LS_KEY);
+  updateStats();
+  if(S.type==="wrong"){refreshOrderAndRender()}
+  else{render(S.pos)}
+}
+
+/* ---------- 事件绑定 ---------- */
+document.querySelectorAll(".chip[data-type]").forEach(c=>{
+  c.onclick=()=>setType(c.dataset.type);
+});
+document.getElementById("modSel").onchange=e=>{
+  S.mod=e.target.value;
+  if(S.type==="wrong"||S.type==="fill"||S.type==="essay"){/* mod 仅对 mc 生效 */}
+  refreshOrderAndRender();
+};
+document.getElementById("btnOrder").onclick=()=>{ if(S.exam){S.exam=null;markExamBtn()} setMode("order"); };
+document.getElementById("btnRand").onclick=()=>{ if(S.exam){S.exam=null;markExamBtn()} setMode("rand"); };
+document.getElementById("btnExam").onclick=()=>{ if(S.exam)closeExam(); else startExam(); };
+document.getElementById("btnReset").onclick=resetAll;
+document.getElementById("btnClearWrong").onclick=clearWrong;
+document.getElementById("prevBtn").onclick=prev;
+document.getElementById("nextBtn").onclick=()=>next(S.pos>=S.order.length-1);
+document.addEventListener("keydown",e=>{
+  // 输入框/下拉框内不响应方向键，避免翻页打断输入
+  const tag=e.target.tagName;
+  if(tag==="INPUT"||tag==="SELECT"||tag==="TEXTAREA")return;
+  if(e.key==="ArrowLeft")prev();
+  if(e.key==="ArrowRight")next(false);
+});
+
+/* ---------- 启动 ---------- */
+updateStats();
+setType("all");
+setMode("order");
+</script>
+</body>
+</html>
